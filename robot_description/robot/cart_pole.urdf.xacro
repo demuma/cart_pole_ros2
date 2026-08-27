@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<robot name="cart_pole" xmlns:xacro="http://ros.org">
+
+  <xacro:property name="M_PI" value="3.14159274"/>
+
+  <xacro:include filename="$(find robot_description)/urdf/base/base.urdf.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/cart/cart.urdf.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/pole/pole.urdf.xacro"/>
+  <xacro:include filename="$(find robot_description)/urdf/tip/tip.urdf.xacro"/>
+
+  <!-- =============== Link & Joint =============== -->
+  <!-- Anchor the rail stand in Gazebo. Without this joint the complete
+       apparatus is a free body and can fall through the ground plane. -->
+  <link name="world"/>
+  <joint name="world_fixed_joint" type="fixed">
+    <parent link="world"/>
+    <child link="base_footprint"/>
+  </joint>
+
+  <!-- Base -->
+  <link name="base_footprint"/>
+  <xacro:base_v0 parent="base_footprint">
+	<origin xyz="0 0 0"/>
+  </xacro:base_v0>
+
+  <!-- Yaw_joint (Wagen-Gelenk) -->
+  <xacro:cart_v0 parent="base_link">
+	<origin xyz="0 0 0" rpy="0 0 0"/>
+	<axis xyz="1 0 0"/>
+  </xacro:cart_v0>
+
+  <!-- Pitch_joint (Pendel-Gelenk) -->
+  <xacro:pole_v0 parent="cart_link">
+	<origin xyz="0 0.1 0" rpy="0 ${M_PI} 0"/>
+	<axis xyz="0 1 0"/>
+  </xacro:pole_v0> 
+
+  <!-- Tip -->
+  <xacro:tip_v0 parent="pole_link">
+    <origin xyz="0 0 -1" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </xacro:tip_v0>
+  
+  <!-- =============== ROS 2 Control Hardware Interface =============== -->
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    
+    <!-- Haupt-Antriebsachse des Wagens -->
+    <joint name="cart_joint">
+      <command_interface name="effort">
+        <param name="min">-30</param>
+        <param name="max">30</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    
+    <!-- Passives Pendelgelenk für Zustandsschätzung -->
+    <joint name="pole_joint">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <!-- =============== Gazebo ROS 2 Control Plugin =============== -->
+  <gazebo>
+    <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+      <parameters>$(find robot_control)/config/controller.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <xacro:base_gazebo_v0/>
+  <xacro:cart_gazebo_v0/>
+  <xacro:pole_gazebo_v0/>
+  <xacro:tip_gazebo_v0/>
+
+</robot>

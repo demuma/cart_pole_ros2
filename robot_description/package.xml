@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<?xml-model href="http://ros.org" schematypens="http://w3.org"?>
+<package format="3">
+  <name>robot_description</name>
+  <version>1.0.0</version>
+  <description>Cart Pole URDF und Mesh Beschreibungen</description>
+  <maintainer email="you@example.com">Dein Name</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>robot_control</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+    <!-- Let Gazebo resolve package://robot_description/meshes/... resources. -->
+    <gazebo_ros gazebo_model_path="${prefix}/.."/>
+  </export>
+</package>
